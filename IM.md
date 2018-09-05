@@ -58,5 +58,23 @@ The IM class contains the following public methods:
 
 ## PLM Class
 
+You can connect to a serial (or USB serial) PLM using asyncio.  This can be useful for building external tools that use this library, or simply for testing.  Note that by default Connection.create() will load the all-link database.  To know when it's done you can set up a callback:
+
+```python
+class MyController:
+  ...
+  def connect(self):
+    self.loop.create_task(self._connect())
+  ...
+  @asyncio.coroutine
+  def _connect(self):
+    self.conn = yield from insteonplm.Connection.create(device="/dev/ttyUSB0");
+    self.plm = self.conn.protocol
+    self.plm.add_all_link_done_callback( self.aldb_loaded_callback )
+
+  def aldb_loaded_callback(self):
+    print("Initial all-link database now loaded")
+
+```
 
 ## Hub Class
